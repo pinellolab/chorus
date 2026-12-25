@@ -61,7 +61,6 @@ class PoolingAggregations(Aggregation, register=False): # intermediate class
         if intermediate_resolution == resolution: #  target resolution is not an exact multiple of the initial one
             inter_values = values
         else:
-            interp = interpolation()
             interp.fit(resolution=resolution, values=values)
             
             inter_values = interp.predict(resolution=intermediate_resolution, 

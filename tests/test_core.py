@@ -242,6 +242,29 @@ class TestOraclePredictionTrack:
         track = self._make_track(num_bins=42)
         assert len(track) == 42
 
+    def test_aggregate_to_multiple_resolution(self):
+        track = self._make_track(num_bins=6)
+        out = track.aggregate(256, aggregation="sum")
+        assert out.resolution == 256
+        assert len(out) == 3
+        assert np.allclose(out.values, track.values.reshape(3, 2).sum(axis=1))
+
+    def test_aggregate_to_non_multiple_resolution(self):
+        # 128 -> 192 goes through an intermediate resolution of 64
+        track = self._make_track(num_bins=6)
+        track.values[:] = 2.0
+        out = track.aggregate(192, aggregation="sum")
+        assert out.resolution == 192
+        assert len(out) == 4
+        # a flat signal stays flat: 2.0 per 128 bp is 3.0 per 192 bp
+        assert np.allclose(out.values, 3.0)
+
+    def test_rescale_to_non_multiple_resolution(self):
+        track = self._make_track(num_bins=6)
+        out = track.rescale(192)
+        assert out.resolution == 192
+        assert len(out) == 4
+
 
 class TestOraclePrediction:
     """Test OraclePrediction properties and methods."""
